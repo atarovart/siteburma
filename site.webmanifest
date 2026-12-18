@@ -1,0 +1,17 @@
+{
+  "name": "nutriburma",
+  "short_name": "nutriburma",
+  "description": "Nutrition starts with understanding.",
+  "start_url": "/ru/index.html",
+  "display": "standalone",
+  "background_color": "#17191c",
+  "theme_color": "#17191c",
+  "icons": [
+    {
+      "src": "/assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

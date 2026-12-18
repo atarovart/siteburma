@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 780" fill="none">
+  <defs>
+    <linearGradient id="orb" x1="150" y1="160" x2="630" y2="630" gradientUnits="userSpaceOnUse"><stop stop-color="#c17b96"/><stop offset="1" stop-color="#8294b0"/></linearGradient>
+    <radialGradient id="core" cx="0" cy="0" r="1" gradientTransform="matrix(180 210 -210 180 360 330)" gradientUnits="userSpaceOnUse"><stop stop-color="#252630"/><stop offset=".8" stop-color="#777b89"/><stop offset="1" stop-color="#c17b96"/></radialGradient>
+  </defs>
+  <g stroke="#d6d0dc" stroke-opacity=".42" stroke-width="1.1">
+    <ellipse cx="390" cy="390" rx="290" ry="116" transform="rotate(-34 390 390)"/>
+    <ellipse cx="390" cy="390" rx="290" ry="116" transform="rotate(40 390 390)"/>
+    <ellipse cx="390" cy="390" rx="290" ry="116" transform="rotate(90 390 390)"/>
+    <circle cx="390" cy="390" r="220" stroke-dasharray="2 9"/>
+    <circle cx="390" cy="390" r="315" stroke-opacity=".22"/>
+  </g>
+  <circle cx="390" cy="390" r="116" fill="url(#core)" stroke="#d6d0dc" stroke-opacity=".45"/>
+  <circle cx="390" cy="390" r="78" fill="#d6d0dc" fill-opacity=".12"/>
+  <path d="M390 272c65 0 118 53 118 118s-53 118-118 118-118-53-118-118 53-118 118-118Z" stroke="url(#orb)" stroke-width="2"/>
+  <g fill="#c17b96"><circle cx="147" cy="247" r="8"/><circle cx="598" cy="205" r="6"/><circle cx="624" cy="527" r="10"/><circle cx="246" cy="641" r="5"/></g>
+  <g fill="#8294b0"><circle cx="542" cy="111" r="4"/><circle cx="125" cy="520" r="5"/><circle cx="483" cy="677" r="4"/></g>
+  <g stroke="#c17b96" stroke-width="1"><path d="M147 247h-53v-26"/><path d="M624 527h55v25"/><path d="M598 205h47v-23"/></g>
+  <g fill="#d6d0dc" font-family="Arial,sans-serif" font-size="10" letter-spacing="2"><text x="45" y="208">CONTEXT</text><text x="648" y="169">SYSTEM</text><text x="686" y="570">BALANCE</text><text x="168" y="690">OBSERVE / ADJUST</text></g>
+  <g stroke="#d6d0dc" stroke-opacity=".45"><path d="M390 30v28M390 722v28M30 390h28M722 390h28"/><path d="M390 92v18M390 670v18M92 390h18M670 390h18"/></g>
+</svg>
