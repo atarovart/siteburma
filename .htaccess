@@ -1,0 +1,8 @@
+RewriteEngine On
+
+RewriteRule ^$ /ru/ [R=301,L]
+RewriteRule ^index\.html$ /ru/ [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html(?:[?\s]) [NC]
+RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L]
+
+RewriteRule ^(ru|en)/([a-z0-9-]+)\.html$ /$1/$2/ [R=301,L,NC]

@@ -6,16 +6,64 @@
   const progress = document.querySelector('#scroll-progress-bar');
   const menuToggle = document.querySelector('#menu-toggle');
   const mobileNav = document.querySelector('#mobile-nav');
+  const isRussian = document.documentElement.lang === 'ru';
+
+  if (window.location.protocol === 'file:') {
+    const languagePath = window.location.pathname.match(/^(.*\/)(?:ru|en)\//);
+    const siteRoot = languagePath ? languagePath[1] : window.location.pathname.replace(/[^/]*$/, '');
+    document.querySelectorAll('a[href^="/ru/"], a[href^="/en/"]').forEach((link) => {
+      const route = new URL(link.getAttribute('href'), 'file:///');
+      const routePath = route.pathname.slice(1);
+      const localPath = routePath.endsWith('/') ? `${routePath}index.html` : routePath;
+      link.href = `file://${siteRoot}${localPath}${route.search}${route.hash}`;
+    });
+  }
+
+  const backToTop = document.createElement('button');
+  backToTop.type = 'button';
+  backToTop.className = 'back-to-top';
+  backToTop.setAttribute('aria-label', isRussian ? 'Вернуться наверх страницы' : 'Back to top');
+  backToTop.title = isRussian ? 'Наверх страницы' : 'Back to top';
+  backToTop.setAttribute('aria-hidden', 'true');
+  backToTop.tabIndex = -1;
+  const backToTopIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  backToTopIcon.classList.add('back-to-top__icon');
+  backToTopIcon.setAttribute('viewBox', '0 0 24 24');
+  backToTopIcon.setAttribute('aria-hidden', 'true');
+  backToTopIcon.setAttribute('fill', 'none');
+  backToTopIcon.setAttribute('stroke', 'currentColor');
+  backToTopIcon.setAttribute('stroke-width', '1.5');
+  backToTopIcon.setAttribute('stroke-linecap', 'round');
+  backToTopIcon.setAttribute('stroke-linejoin', 'round');
+  const backToTopArrow = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  backToTopArrow.setAttribute('d', 'M12 19V5m-6 6 6-6 6 6');
+  backToTopIcon.append(backToTopArrow);
+  backToTop.append(backToTopIcon);
+  document.body.append(backToTop);
 
   const updateScrollUI = () => {
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     const ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
     if (progress) progress.style.width = `${Math.min(100, ratio * 100)}%`;
     if (header) header.classList.toggle('is-scrolled', window.scrollY > 12);
+    const shouldShowBackToTop = window.scrollY > 900;
+    const isBackToTopVisible = backToTop.classList.contains('is-visible');
+    if (shouldShowBackToTop !== isBackToTopVisible) {
+      backToTop.classList.toggle('is-visible', shouldShowBackToTop);
+      backToTop.setAttribute('aria-hidden', String(!shouldShowBackToTop));
+      backToTop.tabIndex = shouldShowBackToTop ? 0 : -1;
+    }
   };
 
   window.addEventListener('scroll', updateScrollUI, { passive: true });
   updateScrollUI();
+  backToTop.addEventListener('click', () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.scrollTo(0, 0);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
 
   if (menuToggle && mobileNav) {
     let mobileNavCloseTimer;
@@ -102,10 +150,52 @@
   if (articleGrid) {
     const articleCards = Array.from(articleGrid.querySelectorAll('.article-card'));
     const pagination = document.querySelector('.library-pagination');
+    const emptyState = document.querySelector('.library-empty');
+    const tagStatus = document.querySelector('#library-tag-status');
+    const tagLabel = document.querySelector('#library-tag-label');
+    const clearTagButton = document.querySelector('#library-tag-clear');
     const loadMoreButton = document.querySelector('#library-load-more');
     const pageSize = 6;
     let activeFilter = 'all';
+    const tagLabels = isRussian
+      ? {
+          'nutritional-status': 'Дефициты и нутритивный статус',
+          'hormones-metabolism': 'Гормоны и метаболизм',
+          inflammation: 'Воспаление',
+          microbiome: 'Микробиом',
+          'lab-markers': 'Анализы и показатели',
+          supplements: 'Добавки и БАД',
+          prevention: 'Профилактика',
+          'scientific-evidence': 'Научные данные'
+        }
+      : {
+          'nutritional-status': 'Deficiencies & nutritional status',
+          'hormones-metabolism': 'Hormones & metabolism',
+          inflammation: 'Inflammation',
+          microbiome: 'Microbiome',
+          'lab-markers': 'Lab markers',
+          supplements: 'Supplements',
+          prevention: 'Prevention',
+          'scientific-evidence': 'Scientific evidence'
+        };
+    const requestedTag = new URLSearchParams(window.location.search).get('tag');
+    let activeTag = requestedTag && articleCards.some((article) =>
+      (article.dataset.tags || '').split(/\s+/).includes(requestedTag)
+    ) ? requestedTag : null;
     let visibleCount = pageSize;
+
+    const removeTagFromUrl = () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tag');
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    };
+
+    if (activeTag && tagLabels[activeTag] && tagStatus && tagLabel) {
+      tagLabel.textContent = `${isRussian ? 'Тег' : 'Tag'}: ${tagLabels[activeTag]}`;
+      tagStatus.hidden = false;
+    } else {
+      activeTag = null;
+    }
 
     articleCards.sort((first, second) =>
       Number(second.dataset.publishedOrder || 0) - Number(first.dataset.publishedOrder || 0)
@@ -114,24 +204,42 @@
 
     const renderArticles = () => {
       const filteredArticles = articleCards.filter((article) =>
-        activeFilter === 'all' || article.dataset.category === activeFilter
+        (activeFilter === 'all' || article.dataset.category === activeFilter) &&
+        (!activeTag || (article.dataset.tags || '').split(/\s+/).includes(activeTag))
       );
       const visibleArticles = new Set(filteredArticles.slice(0, visibleCount));
 
       articleCards.forEach((article) => {
         article.hidden = !visibleArticles.has(article);
       });
+      if (emptyState) emptyState.hidden = filteredArticles.length > 0;
       if (pagination) pagination.hidden = filteredArticles.length <= visibleCount;
     };
 
     filters.forEach((button) => {
       button.addEventListener('click', () => {
         activeFilter = button.dataset.filter || 'all';
+        if (activeTag) {
+          activeTag = null;
+          if (tagStatus) tagStatus.hidden = true;
+          removeTagFromUrl();
+        }
         visibleCount = pageSize;
         filters.forEach((item) => item.classList.toggle('is-active', item === button));
         renderArticles();
       });
     });
+
+    if (clearTagButton) {
+      clearTagButton.addEventListener('click', () => {
+        activeTag = null;
+        activeFilter = 'all';
+        if (tagStatus) tagStatus.hidden = true;
+        filters.forEach((item) => item.classList.toggle('is-active', item.dataset.filter === 'all'));
+        removeTagFromUrl();
+        renderArticles();
+      });
+    }
 
     if (loadMoreButton) {
       loadMoreButton.addEventListener('click', () => {

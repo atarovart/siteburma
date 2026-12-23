@@ -8,21 +8,17 @@ The default visual system is a dark editorial palette: near-black graphite surfa
 
 In-page navigation uses native smooth scrolling with anchor offsets for the sticky header. The site also keeps its scroll-progress indicator and restrained reveal transitions. Visitors who enable `prefers-reduced-motion` receive instant anchor navigation and reduced animation.
 
-## Run locally
+## Preview locally
 
-From this directory, run:
+Open `index.html` directly in a browser. It opens the Russian home page, and the navigation, styles and images work from local files without starting a server. Internal links open each page's `index.html` file; this is required by browsers when using `file://`.
 
-```bash
-python3 -m http.server 8080
-```
-
-Open `http://localhost:8080/`. The root page is a language gateway; Russian and English pages live under `/ru/` and `/en/`.
+Local file previews show filenames such as `index.html` in the address bar; browsers cannot apply clean-URL rewrites to `file://` paths. On Apache hosting, `.htaccess` redirects direct `index.html` and legacy `.html` URLs to clean URLs, while the root page leads to `/ru/`.
 
 ## Project map
 
 ```text
 .
-├── index.html                 # RU / EN language gateway
+├── index.html                 # Redirects to the Russian home page
 ├── 404.html                   # Root-level host fallback
 ├── robots.txt
 ├── sitemap.xml
@@ -80,8 +76,8 @@ The mark, favicon and orbital diagrams in `assets/img/` are original SVG artwork
 ## SEO and multilingual setup
 
 - Every page has a unique title, meta description, canonical URL, Open Graph tags and a language declaration.
-- RU/EN equivalents include reciprocal `hreflang="ru"`, `hreflang="en"` and an `x-default` language gateway.
-- `sitemap.xml` includes the language gateway and 22 indexable localized pages. The maintenance and 404 pages are intentionally excluded and marked `noindex`. Configure the static host to use the root `404.html` as its custom not-found page; individual language-specific 404 pages are also available.
+- RU/EN equivalents include reciprocal `hreflang="ru"`, `hreflang="en"` and a Russian `x-default`.
+- `sitemap.xml` lists the 24 indexable localized pages using clean URLs. The maintenance and 404 pages are intentionally excluded and marked `noindex`. Configure the static host to use the root `404.html` as its custom not-found page; individual language-specific 404 pages are also available.
 - `robots.txt` points to the sitemap. Submit it to Yandex Webmaster and Google Search Console after the final domain is verified. Yandex uses the alternate links in each page `<head>` for localized versions; its current documentation says not to rely on sitemap language annotations for that purpose.
 - The current content is language-specific but not yet separately localised by country. Do not create near-duplicate doorway pages for Russia, Kazakhstan or the US. Add region-specific URLs only when there is genuinely different service information, currency/pricing, legal notice, local availability or user intent.
 - Local SEO requires confirmed business location/contact details and verified profiles. No fake address, fabricated regional office or `LocalBusiness` schema is included.

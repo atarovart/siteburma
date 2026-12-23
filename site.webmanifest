@@ -2,7 +2,7 @@
   "name": "nutriburma",
   "short_name": "nutriburma",
   "description": "Nutrition starts with understanding.",
-  "start_url": "/ru/index.html",
+  "start_url": "/ru/",
   "display": "standalone",
   "background_color": "#17191c",
   "theme_color": "#17191c",
